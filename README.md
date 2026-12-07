@@ -1,92 +1,73 @@
 # Titanic Survival Prediction
 
-A deployable machine learning web service and interactive UI that predicts Titanic passenger survival using a scikit-learn `LogisticRegression` pipeline served with FastAPI.
+A deployable scikit-learn `LogisticRegression` pipeline and FastAPI web service with a 1912 passenger manifest UI for predicting Titanic survival.
 
-## Project Structure
+[![CI & Release](https://github.com/adilurr/Titanic_Survival_Prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/adilurr/Titanic_Survival_Prediction/actions/workflows/ci.yml)
 
-```text
-Titanic_Survival_Prediction/
-├── app/
-│   ├── main.py              # FastAPI endpoints (/, /health, /model-info, /predict)
-│   ├── model.py             # Artifact loader and prediction service
-│   ├── schemas.py           # Pydantic validation (supports strings & legacy 0/1/2 encodings)
-│   └── static/index.html    # Responsive web UI
-├── artifacts/
-│   ├── model.joblib         # Trained preprocessing + LogisticRegression pipeline
-│   └── metrics.json         # Evaluation metrics from train.py
-├── data/
-│   └── titanic.csv          # 891-row Titanic dataset
-├── tests/
-│   └── test_app.py          # Pytest suite for API, validation, and training
-├── .github/workflows/ci.yml # GitHub Actions CI (train + pytest)
-├── Dockerfile               # Production container (respects $PORT, defaults to 8000)
-├── docker-compose.yml       # Local container startup
-├── requirements.txt         # Runtime and test dependencies
-├── train.py                 # Reproducible training & evaluation script
-└── Titanic_Survival_Prediction.ipynb
-```
-
-## Quick Start (Local)
-
-```bash
-python -m venv .venv
-# Windows PowerShell:
-.\.venv\Scripts\Activate.ps1
-# Linux/macOS:
-# source .venv/bin/activate
-
-pip install -r requirements.txt
-python train.py
-uvicorn app.main:app --reload --port 8000
-```
-
-- **Web UI:** `http://localhost:8000/`
-- **Swagger API Docs:** `http://localhost:8000/docs`
-- **Health Check:** `http://localhost:8000/health`
-
-## Run Tests
-
-```bash
-python -m pytest -v
-```
-
-## Live Demo
-
-- **Web UI:** https://titanic-api-production-cdc93e3a.up.railway.app
+- **Live Web UI:** https://titanic-api-production-cdc93e3a.up.railway.app
 - **Swagger API Docs:** https://titanic-api-production-cdc93e3a.up.railway.app/docs
 - **Health Check:** https://titanic-api-production-cdc93e3a.up.railway.app/health
+- **Latest GitHub Release:** https://github.com/adilurr/Titanic_Survival_Prediction/releases/tag/v1.0.0
 
-## Data
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["1912 Manifest Web UI (GET /)"] -->|"POST /predict (JSON)"| API["FastAPI Service (app/main.py)"]
+    API -->|"Pydantic validation"| PIPE["Sklearn Pipeline (Imputer + Scaler + OHE + LogisticRegression)"]
+    PIPE -->|"Prediction + probabilities + ms"| UI
+    TRAIN["train.py + data/titanic.csv"] -->|"Saves"| ART["artifacts/model.joblib & metrics.json"]
+```
+
+---
+
+## Data & Model Metrics
 
 - **Notebook (`Titanic_Survival_Prediction.ipynb`):** Loads `/content/train.csv` (`891` rows × `12` columns: `PassengerId`, `Survived`, `Pclass`, `Name`, `Sex`, `Age`, `SibSp`, `Parch`, `Ticket`, `Fare`, `Cabin`, `Embarked`). *TODO: Add the exact upstream Kaggle dataset/competition link used to obtain `/content/train.csv` (not recorded in the notebook).*
-- **Deployable Service (`data/titanic.csv`):** Uses the `891`-row Titanic CSV (`549` non-survivors, `342` survivors, matching the notebook schema) sourced from `https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv`.
-- **Notebook Requirements:** Notebook-specific imports (`numpy`, `pandas`, `matplotlib`, `seaborn`, `scikit-learn`, `joblib`, `flask`, `pyngrok`, `ipython`) are listed in `requirements-notebook.txt`; FastAPI service dependencies are in `requirements.txt`.
+- **Deployable Service (`data/titanic.csv`):** Uses the `891`-row Titanic CSV (`549` non-survivors, `342` survivors) sourced from `https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv`.
+- **Notebook Requirements:** Notebook-only imports (`matplotlib`, `seaborn`, `flask`, `pyngrok`, etc.) are listed in [`requirements-notebook.txt`](requirements-notebook.txt); service dependencies are in [`requirements.txt`](requirements.txt).
+- **Verified `train.py` Metrics (`712` train / `179` test split):**
+  - `train_accuracy`: `0.8076` | `test_accuracy`: `0.8045`
+  - `test_precision`: `0.7931` | `test_recall`: `0.6667` | `test_f1`: `0.7244` | `test_roc_auc`: `0.8437`
+  - 5-fold stratified CV accuracy: `0.7935` (± `0.0172`)
+  - *(Note: Earlier Colab notebook benchmark checks in [BENCHMARKS.md](BENCHMARKS.md) recorded the pre-refactor notebook as not reproducible because `/content/train.csv` was not in the repo then.)*
 
-## Docker & GitHub Container Registry (Package)
+---
 
-```bash
-docker compose up --build
+## Run Locally (Verified Commands)
+
+```powershell
+.\.venv\Scripts\python.exe train.py
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+- **Web UI:** `http://127.0.0.1:8000/`
+- **Health Check:** `http://127.0.0.1:8000/health` (`{"status":"ok","model_loaded":true}`)
+- **Model Info:** `http://127.0.0.1:8000/model-info`
 
-Or pull the published image from GitHub Packages (`ghcr.io`):
+### Docker / GHCR (Not Executed Locally)
+`docker compose up --build` and `ghcr.io/adilurr/titanic_survival_prediction:1.0.0` are configured via `Dockerfile` / `docker-compose.yml`, **not executed on this host** because Docker is not installed.
 
-```bash
-docker pull ghcr.io/adilurr/titanic_survival_prediction:latest
-docker run -p 8000:8000 -e PORT=8000 ghcr.io/adilurr/titanic_survival_prediction:latest
+---
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
 ```
+- **Verified result:** `6 passed, 7 warnings` (coverage is not configured).
 
-## API Usage (`POST /predict`)
+---
 
-```bash
-curl -X POST http://localhost:8000/predict \
-  -H "Content-Type: application/json" \
-  -d '{
-    "pclass": 1,
-    "sex": "female",
-    "age": 35,
-    "sibsp": 1,
-    "parch": 0,
-    "fare": 53.10,
-    "embarked": "S"
-  }'
-```
+## Screenshot
+
+![Titanic Survival Prediction live UI](docs/screenshot.png)
+
+---
+
+## Limitations
+
+- **Linear baseline model:** Uses `LogisticRegression` on 7 tabular features (`Pclass`, `Sex`, `Age`, `SibSp`, `Parch`, `Fare`, `Embarked`); non-linear feature interactions (e.g., title extraction from `Name`, cabin deck, or family survival effects) are not modeled.
+- **Notebook parity:** `Titanic_Survival_Prediction.ipynb` still references `/content/train.csv` and `pyngrok` for Colab usage; production serving uses `train.py` + `app/main.py`.
+- **No authentication or rate limiting:** Intended as a public demo service.
