@@ -50,17 +50,23 @@ uvicorn app.main:app --reload --port 8000
 python -m pytest -v
 ```
 
-## Docker Deployment
+## Live Demo
+
+- **Web UI:** https://titanic-api-production-cdc93e3a.up.railway.app
+- **Swagger API Docs:** https://titanic-api-production-cdc93e3a.up.railway.app/docs
+- **Health Check:** https://titanic-api-production-cdc93e3a.up.railway.app/health
+
+## Docker & GitHub Container Registry (Package)
 
 ```bash
 docker compose up --build
 ```
 
-Or build and run directly (compatible with Railway, Render, Fly.io, and Cloud Run via `$PORT`):
+Or pull the published image from GitHub Packages (`ghcr.io`):
 
 ```bash
-docker build -t titanic-survival-api .
-docker run -p 8000:8000 -e PORT=8000 titanic-survival-api
+docker pull ghcr.io/adilurr/titanic_survival_prediction:latest
+docker run -p 8000:8000 -e PORT=8000 ghcr.io/adilurr/titanic_survival_prediction:latest
 ```
 
 ## API Usage (`POST /predict`)
