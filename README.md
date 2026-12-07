@@ -1,78 +1,80 @@
 # Titanic Survival Prediction
 
-## Overview
+A deployable machine learning web service and interactive UI that predicts Titanic passenger survival using a scikit-learn `LogisticRegression` pipeline served with FastAPI.
 
-This machine learning project predicts passenger survival on the Titanic using historical passenger data.
+## Project Structure
 
-The project involves data preprocessing, exploratory data analysis, feature engineering, model training, and performance evaluation.
+```text
+Titanic_Survival_Prediction/
+├── app/
+│   ├── main.py              # FastAPI endpoints (/, /health, /model-info, /predict)
+│   ├── model.py             # Artifact loader and prediction service
+│   ├── schemas.py           # Pydantic validation (supports strings & legacy 0/1/2 encodings)
+│   └── static/index.html    # Responsive web UI
+├── artifacts/
+│   ├── model.joblib         # Trained preprocessing + LogisticRegression pipeline
+│   └── metrics.json         # Evaluation metrics from train.py
+├── data/
+│   └── titanic.csv          # 891-row Titanic dataset
+├── tests/
+│   └── test_app.py          # Pytest suite for API, validation, and training
+├── .github/workflows/ci.yml # GitHub Actions CI (train + pytest)
+├── Dockerfile               # Production container (respects $PORT, defaults to 8000)
+├── docker-compose.yml       # Local container startup
+├── requirements.txt         # Runtime and test dependencies
+├── train.py                 # Reproducible training & evaluation script
+└── Titanic_Survival_Prediction.ipynb
+```
 
-## Problem Statement
+## Quick Start (Local)
 
-Given passenger information such as age, gender, ticket class, and fare, predict whether a passenger survived the Titanic disaster.
+```bash
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# Linux/macOS:
+# source .venv/bin/activate
 
-## Dataset
+pip install -r requirements.txt
+python train.py
+uvicorn app.main:app --reload --port 8000
+```
 
-The dataset contains passenger information including:
+- **Web UI:** `http://localhost:8000/`
+- **Swagger API Docs:** `http://localhost:8000/docs`
+- **Health Check:** `http://localhost:8000/health`
 
-- Passenger Class (Pclass)
-- Sex
-- Age
-- Fare
-- SibSp
-- Parch
-- Embarked
-- Survival Status
+## Run Tests
 
-## Features
+```bash
+python -m pytest -v
+```
 
-- Data Cleaning
-- Missing Value Handling
-- Exploratory Data Analysis (EDA)
-- Feature Engineering
-- Machine Learning Model Training
-- Model Evaluation
-- Prediction Generation
+## Docker Deployment
 
-## Technologies Used
+```bash
+docker compose up --build
+```
 
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
-- Seaborn
+Or build and run directly (compatible with Railway, Render, Fly.io, and Cloud Run via `$PORT`):
 
-## Workflow
+```bash
+docker build -t titanic-survival-api .
+docker run -p 8000:8000 -e PORT=8000 titanic-survival-api
+```
 
-1. Load dataset.
-2. Perform data cleaning.
-3. Conduct exploratory data analysis.
-4. Engineer useful features.
-5. Train machine learning models.
-6. Evaluate model performance.
-7. Generate survival predictions.
+## API Usage (`POST /predict`)
 
-## Machine Learning Concepts
-
-- Classification
-- Data Preprocessing
-- Feature Engineering
-- Model Evaluation
-- Predictive Analytics
-
-## Results
-
-The project demonstrates how machine learning can be applied to real-world datasets for classification and prediction tasks.
-
-## Future Improvements
-
-- Hyperparameter tuning
-- Ensemble methods
-- Advanced feature engineering
-- Model deployment as a web application
-
-## Author
-
-Adilur Rahman
-
-GitHub: https://github.com/adilurr
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "pclass": 1,
+    "sex": "female",
+    "age": 35,
+    "sibsp": 1,
+    "parch": 0,
+    "fare": 53.10,
+    "embarked": "S"
+  }'
+```
