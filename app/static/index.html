@@ -6,232 +6,534 @@
   <title>Titanic Survival Prediction</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111a2e;
-      --border: #22304d;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --good: #22c55e;
-      --bad: #ef4444;
+      --paper: #f6f1e7;
+      --paper-card: #fffdf8;
+      --paper-tint: #ede4d3;
+      --navy: #0f2439;
+      --navy-soft: #1c3a57;
+      --brass: #b07d2b;
+      --brass-light: #e5c98b;
+      --ink: #1e242b;
+      --muted: #5c6670;
+      --border: #d8ccb8;
+      --survived: #146c43;
+      --survived-bg: #e6f4ec;
+      --lost: #9e2a2b;
+      --lost-bg: #fbeaea;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
-      color: var(--text);
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(176, 125, 43, 0.03) 0px,
+          rgba(176, 125, 43, 0.03) 1px,
+          transparent 1px,
+          transparent 28px
+        ),
+        var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
       min-height: 100vh;
-      padding: 24px 16px 48px;
     }
-    .container { max-width: 920px; margin: 0 auto; }
-    header {
+
+    .masthead {
+      background: linear-gradient(135deg, var(--navy) 0%, #16324f 100%);
+      color: #f8f4ec;
+      border-bottom: 4px solid var(--brass);
+      padding: 22px 20px 18px;
+    }
+
+    .masthead-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--brass-light);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .voyage-strip {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      font-style: italic;
+    }
+
+    .api-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--brass-light);
+      border: 1px solid rgba(229, 201, 139, 0.45);
+      padding: 7px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: background 150ms ease;
+    }
+
+    .api-pill:hover {
+      background: rgba(229, 201, 139, 0.14);
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 26px auto 52px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ledger {
+      background: var(--paper-card);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(15, 36, 57, 0.07);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .ledger-header {
+      background: var(--paper-tint);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 10px;
     }
-    h1 { margin: 0; font-size: 1.75rem; }
-    .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 0.95rem; }
-    .docs-link {
-      color: var(--accent);
-      text-decoration: none;
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+
+    .ledger-title {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--navy);
     }
-    .docs-link:hover { background: rgba(56, 189, 248, 0.1); }
-    .grid {
+
+    .ticket-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stub-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      background: var(--paper-card);
+      color: var(--navy);
+      border: 1px dashed var(--brass);
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .stub-btn:hover {
+      background: #fdf6e7;
+    }
+
+    form {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-label {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .segmented {
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 20px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
-    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
-    .card {
-      background: var(--card);
+
+    .seg-btn {
       border: 1px solid var(--border);
-      border-radius: 14px;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 10px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 140ms ease;
+    }
+
+    .seg-btn strong {
+      display: block;
+      font-size: 0.94rem;
+    }
+
+    .seg-btn span {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .seg-btn.active {
+      background: var(--navy);
+      color: #fffdf8;
+      border-color: var(--navy);
+      box-shadow: inset 0 -3px 0 var(--brass);
+    }
+
+    .seg-btn.active span {
+      color: var(--brass-light);
+    }
+
+    .manifest-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .segmented { grid-template-columns: 1fr; }
+      .manifest-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: none;
+      border-color: var(--navy);
+      background: #ffffff;
+    }
+
+    .dispatch-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dispatch-note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .dispatch-btn {
+      background: var(--navy);
+      color: #fffdf8;
+      border: 2px solid var(--brass);
+      padding: 11px 22px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .dispatch-btn:hover { background: var(--navy-soft); }
+    .dispatch-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .telegraph-body {
       padding: 20px;
     }
-    .card h2 { margin: 0 0 14px; font-size: 1.1rem; }
-    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .preset-btn {
-      background: #1a2742;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .preset-btn:hover { border-color: var(--accent); }
-    .form-grid {
+
+    .result-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: center;
     }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field.full { grid-column: 1 / -1; }
-    label { font-size: 0.84rem; color: var(--muted); }
-    input, select {
-      background: #0b1222;
-      color: var(--text);
+
+    @media (max-width: 620px) {
+      .result-grid { grid-template-columns: 1fr; }
+    }
+
+    .stamp {
+      border: 3px double currentColor;
+      padding: 12px 18px;
+      border-radius: 4px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transform: rotate(-2deg);
+    }
+
+    .stamp.survived {
+      color: var(--survived);
+      background: var(--survived-bg);
+    }
+
+    .stamp.lost {
+      color: var(--lost);
+      background: var(--lost-bg);
+    }
+
+    .odds-track {
+      height: 14px;
+      background: var(--paper-tint);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.95rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-    .submit-btn {
-      margin-top: 16px;
-      width: 100%;
-      background: var(--accent);
-      color: #082f49;
-      border: none;
-      border-radius: 9px;
-      padding: 11px 16px;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
-    .badge {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      margin-bottom: 12px;
-    }
-    .badge.good { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
-    .badge.bad { background: rgba(239, 68, 68, 0.16); color: #f87171; }
-    .bar-bg {
-      height: 12px;
-      background: #0b1222;
-      border-radius: 999px;
+      border-radius: 3px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      margin: 8px 0 14px;
+      margin: 8px 0 12px;
     }
-    .bar-fill {
+
+    .odds-fill {
       height: 100%;
       width: 0%;
-      transition: width 240ms ease;
-      background: var(--accent);
+      transition: width 260ms ease;
     }
-    .kv {
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .stats-strip { grid-template-columns: 1fr 1fr; }
+    }
+
+    .stat-cell {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 9px 11px;
+    }
+
+    .stat-cell .k {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-cell .v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 3px;
+      color: var(--navy);
+    }
+
+    .error-msg {
+      color: var(--lost);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+
+    .model-footer {
+      background: var(--paper-tint);
+      border-top: 1px solid var(--border);
+      padding: 11px 20px;
       display: flex;
       justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px solid rgba(34, 48, 77, 0.6);
-      font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.77rem;
+      color: var(--muted);
     }
-    .kv:last-child { border-bottom: none; }
-    .muted { color: var(--muted); }
-    .error { color: #f87171; font-size: 0.9rem; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
+  <header class="masthead">
+    <div class="masthead-inner">
       <div>
+        <div class="kicker">White Star Line · Voyage Manifest No. 1912</div>
         <h1>Titanic Survival Prediction</h1>
-        <p class="subtitle">Logistic Regression pipeline served via FastAPI</p>
+        <div class="voyage-strip">Southampton · Cherbourg · Queenstown — Logistic Regression Risk Ledger</div>
       </div>
-      <a class="docs-link" href="/docs">API Docs (/docs)</a>
-    </header>
-
-    <div class="grid">
-      <section class="card">
-        <h2>Passenger Profile</h2>
-        <div class="presets">
-          <button type="button" class="preset-btn" data-preset="firstFemale">1st Class Female</button>
-          <button type="button" class="preset-btn" data-preset="thirdMale">3rd Class Male</button>
-          <button type="button" class="preset-btn" data-preset="childSecond">2nd Class Child</button>
-        </div>
-
-        <form id="predictForm">
-          <div class="form-grid">
-            <div class="field">
-              <label for="pclass">Ticket Class (Pclass)</label>
-              <select id="pclass" name="pclass">
-                <option value="1">1 — First Class</option>
-                <option value="2">2 — Second Class</option>
-                <option value="3" selected>3 — Third Class</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="sex">Sex</label>
-              <select id="sex" name="sex">
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="age">Age (years)</label>
-              <input id="age" name="age" type="number" min="0" max="120" step="0.5" value="26" required />
-            </div>
-            <div class="field">
-              <label for="fare">Fare (GBP)</label>
-              <input id="fare" name="fare" type="number" min="0" max="10000" step="0.01" value="7.92" required />
-            </div>
-            <div class="field">
-              <label for="sibsp">Siblings / Spouses (SibSp)</label>
-              <input id="sibsp" name="sibsp" type="number" min="0" max="20" value="0" required />
-            </div>
-            <div class="field">
-              <label for="parch">Parents / Children (Parch)</label>
-              <input id="parch" name="parch" type="number" min="0" max="20" value="0" required />
-            </div>
-            <div class="field full">
-              <label for="embarked">Embarkation Port</label>
-              <select id="embarked" name="embarked">
-                <option value="S" selected>S — Southampton</option>
-                <option value="C">C — Cherbourg</option>
-                <option value="Q">Q — Queenstown</option>
-              </select>
-            </div>
-          </div>
-          <button id="submitBtn" class="submit-btn" type="submit">Predict Survival</button>
-          <p id="errorMsg" class="error" hidden></p>
-        </form>
-      </section>
-
-      <section class="card">
-        <h2>Prediction &amp; Model Info</h2>
-        <div id="resultBox">
-          <p class="muted">Submit a passenger profile to view predicted survival probability.</p>
-        </div>
-
-        <hr style="border: none; border-top: 1px solid var(--border); margin: 18px 0;" />
-        <div id="modelMetrics" class="muted" style="font-size: 0.9rem;">Loading model metrics...</div>
-      </section>
+      <a class="api-pill" href="/docs">OpenAPI Spec (/docs)</a>
     </div>
-  </div>
+  </header>
+
+  <main class="page">
+    <section class="ledger">
+      <div class="ledger-header">
+        <span class="ledger-title">Passenger Boarding Entry</span>
+        <div class="ticket-presets">
+          <button type="button" class="stub-btn" data-preset="firstFemale">1st Class Lady</button>
+          <button type="button" class="stub-btn" data-preset="thirdMale">3rd Class Worker</button>
+          <button type="button" class="stub-btn" data-preset="childSecond">2nd Class Child</button>
+          <button type="button" class="stub-btn" data-preset="queenstown">Queenstown Solo</button>
+        </div>
+      </div>
+
+      <form id="predictForm">
+        <div>
+          <span class="section-label">Ticket Class (Deck Assignment)</span>
+          <div class="segmented" id="pclassGroup">
+            <button type="button" class="seg-btn" data-pclass="1">
+              <strong>1st Class</strong>
+              <span>Upper Promenade</span>
+            </button>
+            <button type="button" class="seg-btn" data-pclass="2">
+              <strong>2nd Class</strong>
+              <span>Cabin Saloon</span>
+            </button>
+            <button type="button" class="seg-btn active" data-pclass="3">
+              <strong>3rd Class</strong>
+              <span>Steerage Deck</span>
+            </button>
+          </div>
+          <input type="hidden" id="pclass" value="3" />
+        </div>
+
+        <div>
+          <span class="section-label">Embarkation Port</span>
+          <div class="segmented" id="embarkedGroup">
+            <button type="button" class="seg-btn active" data-embarked="S">
+              <strong>Southampton</strong>
+              <span>Code: S · England</span>
+            </button>
+            <button type="button" class="seg-btn" data-embarked="C">
+              <strong>Cherbourg</strong>
+              <span>Code: C · France</span>
+            </button>
+            <button type="button" class="seg-btn" data-embarked="Q">
+              <strong>Queenstown</strong>
+              <span>Code: Q · Ireland</span>
+            </button>
+          </div>
+          <input type="hidden" id="embarked" value="S" />
+        </div>
+
+        <div class="manifest-row">
+          <div class="field">
+            <label class="section-label" for="sex">Sex</label>
+            <select id="sex" name="sex">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="section-label" for="age">Age (Yrs)</label>
+            <input id="age" type="number" min="0" max="120" step="0.5" value="26" required />
+          </div>
+          <div class="field">
+            <label class="section-label" for="fare">Fare (£)</label>
+            <input id="fare" type="number" min="0" max="10000" step="0.01" value="7.92" required />
+          </div>
+          <div class="field">
+            <label class="section-label" for="sibsp">SibSp</label>
+            <input id="sibsp" type="number" min="0" max="20" value="0" required />
+          </div>
+          <div class="field">
+            <label class="section-label" for="parch">Parch</label>
+            <input id="parch" type="number" min="0" max="20" value="0" required />
+          </div>
+        </div>
+
+        <div class="dispatch-actions">
+          <span class="dispatch-note">Enter passenger details or pick a historical boarding stub above.</span>
+          <button id="submitBtn" class="dispatch-btn" type="submit">Assess Survival Odds</button>
+        </div>
+        <p id="errorMsg" class="error-msg" hidden></p>
+      </form>
+    </section>
+
+    <section class="ledger">
+      <div class="ledger-header">
+        <span class="ledger-title">Telegraph Assessment Dispatch</span>
+      </div>
+      <div class="telegraph-body" id="resultBox">
+        <p style="margin:0; color: var(--muted); font-style: italic;">
+          Awaiting manifest submission — survival probability and model confidence will appear here.
+        </p>
+      </div>
+      <div class="model-footer" id="modelFooter">
+        <span>Loading model ledger...</span>
+      </div>
+    </section>
+  </main>
 
   <script>
     const PRESETS = {
       firstFemale: { pclass: 1, sex: "female", age: 35, sibsp: 1, parch: 0, fare: 53.10, embarked: "S" },
-      thirdMale: { pclass: 3, sex: "male", age: 22, sibsp: 1, parch: 0, fare: 7.25, embarked: "S" },
-      childSecond: { pclass: 2, sex: "female", age: 6, sibsp: 0, parch: 2, fare: 33.00, embarked: "C" },
+      thirdMale:   { pclass: 3, sex: "male",   age: 22, sibsp: 1, parch: 0, fare: 7.25,  embarked: "S" },
+      childSecond: { pclass: 2, sex: "female", age: 6,  sibsp: 0, parch: 2, fare: 33.00, embarked: "C" },
+      queenstown:  { pclass: 3, sex: "female", age: 21, sibsp: 0, parch: 0, fare: 7.75,  embarked: "Q" },
     };
 
     const form = document.getElementById("predictForm");
     const submitBtn = document.getElementById("submitBtn");
     const errorMsg = document.getElementById("errorMsg");
     const resultBox = document.getElementById("resultBox");
-    const metricsEl = document.getElementById("modelMetrics");
+    const modelFooter = document.getElementById("modelFooter");
 
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
+    function setSegmented(groupId, attrName, inputId, val) {
+      document.getElementById(inputId).value = val;
+      document.querySelectorAll(`#${groupId} .seg-btn`).forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset[attrName] === String(val));
+      });
+    }
+
+    document.querySelectorAll("#pclassGroup .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setSegmented("pclassGroup", "pclass", "pclass", btn.dataset.pclass));
+    });
+
+    document.querySelectorAll("#embarkedGroup .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setSegmented("embarkedGroup", "embarked", "embarked", btn.dataset.embarked));
+    });
+
+    document.querySelectorAll(".stub-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const preset = PRESETS[btn.dataset.preset];
-        if (!preset) return;
-        Object.entries(preset).forEach(([k, v]) => {
-          document.getElementById(k).value = v;
-        });
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        setSegmented("pclassGroup", "pclass", "pclass", p.pclass);
+        setSegmented("embarkedGroup", "embarked", "embarked", p.embarked);
+        document.getElementById("sex").value = p.sex;
+        document.getElementById("age").value = p.age;
+        document.getElementById("fare").value = p.fare;
+        document.getElementById("sibsp").value = p.sibsp;
+        document.getElementById("parch").value = p.parch;
       });
     });
 
@@ -240,14 +542,14 @@
         const res = await fetch("/model-info");
         const data = await res.json();
         const m = data.metrics || {};
-        metricsEl.innerHTML = `
-          <div class="kv"><span>Model</span><strong>${m.model || "LogisticRegression"}</strong></div>
-          <div class="kv"><span>Test Accuracy</span><strong>${m.test_accuracy != null ? (m.test_accuracy * 100).toFixed(2) + "%" : "N/A"}</strong></div>
-          <div class="kv"><span>ROC-AUC</span><strong>${m.test_roc_auc != null ? m.test_roc_auc.toFixed(4) : "N/A"}</strong></div>
-          <div class="kv"><span>5-Fold CV Accuracy</span><strong>${m.cv_5fold_accuracy_mean != null ? (m.cv_5fold_accuracy_mean * 100).toFixed(2) + "%" : "N/A"}</strong></div>
+        modelFooter.innerHTML = `
+          <span>Model: <strong>${m.model || "LogisticRegression"}</strong></span>
+          <span>Test Accuracy: <strong>${m.test_accuracy != null ? (m.test_accuracy * 100).toFixed(2) + "%" : "N/A"}</strong></span>
+          <span>ROC-AUC: <strong>${m.test_roc_auc != null ? m.test_roc_auc.toFixed(4) : "N/A"}</strong></span>
+          <span>5-Fold CV: <strong>${m.cv_5fold_accuracy_mean != null ? (m.cv_5fold_accuracy_mean * 100).toFixed(2) + "%" : "N/A"}</strong></span>
         `;
       } catch {
-        metricsEl.textContent = "Unable to load model metadata.";
+        modelFooter.textContent = "Model ledger unavailable.";
       }
     }
 
@@ -273,16 +575,32 @@
           body: JSON.stringify(payload),
         });
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.detail || "Prediction failed");
-        }
-        const pct = (data.survival_probability * 100).toFixed(1);
+        if (!res.ok) throw new Error(data.detail || "Prediction failed");
+
+        const survPct = (data.survival_probability * 100).toFixed(1);
+        const nonSurvPct = (data.non_survival_probability * 100).toFixed(1);
+        const confPct = (data.confidence * 100).toFixed(1);
+        const fillColor = data.survived ? "var(--survived)" : "var(--lost)";
+
         resultBox.innerHTML = `
-          <span class="badge ${data.survived ? "good" : "bad"}">${data.label}</span>
-          <div class="kv"><span>Survival Probability</span><strong>${pct}%</strong></div>
-          <div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${data.survived ? "var(--good)" : "var(--bad)"}"></div></div>
-          <div class="kv"><span>Confidence</span><strong>${(data.confidence * 100).toFixed(1)}%</strong></div>
-          <div class="kv"><span>Inference Time</span><strong>${data.inference_time_ms} ms</strong></div>
+          <div class="result-grid">
+            <div class="stamp ${data.survived ? "survived" : "lost"}">${data.label}</div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-family:ui-monospace, monospace; font-size:0.85rem;">
+                <span>SURVIVAL PROBABILITY</span>
+                <strong>${survPct}%</strong>
+              </div>
+              <div class="odds-track">
+                <div class="odds-fill" style="width:${survPct}%; background:${fillColor};"></div>
+              </div>
+              <div class="stats-strip">
+                <div class="stat-cell"><div class="k">Survived</div><div class="v">${survPct}%</div></div>
+                <div class="stat-cell"><div class="k">Did Not</div><div class="v">${nonSurvPct}%</div></div>
+                <div class="stat-cell"><div class="k">Confidence</div><div class="v">${confPct}%</div></div>
+                <div class="stat-cell"><div class="k">Latency</div><div class="v">${data.inference_time_ms} ms</div></div>
+              </div>
+            </div>
+          </div>
         `;
       } catch (err) {
         errorMsg.textContent = err.message;
