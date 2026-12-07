@@ -1,0 +1,11 @@
+# Notebook-specific dependencies from Titanic_Survival_Prediction.ipynb
+# Versions pinned where installed in local .venv; unpinned packages are not installed locally.
+numpy==2.4.6
+pandas==2.2.3
+scikit-learn==1.5.2
+joblib==1.4.2
+matplotlib
+seaborn
+flask
+pyngrok
+ipython

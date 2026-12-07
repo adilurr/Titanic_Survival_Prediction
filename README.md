@@ -56,6 +56,12 @@ python -m pytest -v
 - **Swagger API Docs:** https://titanic-api-production-cdc93e3a.up.railway.app/docs
 - **Health Check:** https://titanic-api-production-cdc93e3a.up.railway.app/health
 
+## Data
+
+- **Notebook (`Titanic_Survival_Prediction.ipynb`):** Loads `/content/train.csv` (`891` rows × `12` columns: `PassengerId`, `Survived`, `Pclass`, `Name`, `Sex`, `Age`, `SibSp`, `Parch`, `Ticket`, `Fare`, `Cabin`, `Embarked`). *TODO: Add the exact upstream Kaggle dataset/competition link used to obtain `/content/train.csv` (not recorded in the notebook).*
+- **Deployable Service (`data/titanic.csv`):** Uses the `891`-row Titanic CSV (`549` non-survivors, `342` survivors, matching the notebook schema) sourced from `https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv`.
+- **Notebook Requirements:** Notebook-specific imports (`numpy`, `pandas`, `matplotlib`, `seaborn`, `scikit-learn`, `joblib`, `flask`, `pyngrok`, `ipython`) are listed in `requirements-notebook.txt`; FastAPI service dependencies are in `requirements.txt`.
+
 ## Docker & GitHub Container Registry (Package)
 
 ```bash
