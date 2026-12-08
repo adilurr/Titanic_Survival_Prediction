@@ -25,7 +25,7 @@ flowchart LR
 
 ## Data & Model Metrics
 
-- **Notebook (`Titanic_Survival_Prediction.ipynb`):** Loads `/content/train.csv` (`891` rows × `12` columns: `PassengerId`, `Survived`, `Pclass`, `Name`, `Sex`, `Age`, `SibSp`, `Parch`, `Ticket`, `Fare`, `Cabin`, `Embarked`). *TODO: Add the exact upstream Kaggle dataset/competition link used to obtain `/content/train.csv` (not recorded in the notebook).*
+- **Notebook (`Titanic_Survival_Prediction.ipynb`):** Loads `/content/train.csv` (`891` rows × `12` columns: `PassengerId`, `Survived`, `Pclass`, `Name`, `Sex`, `Age`, `SibSp`, `Parch`, `Ticket`, `Fare`, `Cabin`, `Embarked`). *TODO: Add the exact upstream Kaggle link — the data has the same `891`-row, `12`-column schema as Kaggle's Titanic `train.csv`.*
 - **Deployable Service (`data/titanic.csv`):** Uses the `891`-row Titanic CSV (`549` non-survivors, `342` survivors) sourced from `https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv`.
 - **Notebook Requirements:** Notebook-only imports (`matplotlib`, `seaborn`, `flask`, `pyngrok`, etc.) are listed in [`requirements-notebook.txt`](requirements-notebook.txt); service dependencies are in [`requirements.txt`](requirements.txt).
 - **Verified `train.py` Metrics (`712` train / `179` test split):**
@@ -68,6 +68,6 @@ flowchart LR
 
 ## Limitations
 
-- **Linear baseline model:** Uses `LogisticRegression` on 7 tabular features (`Pclass`, `Sex`, `Age`, `SibSp`, `Parch`, `Fare`, `Embarked`); non-linear feature interactions (e.g., title extraction from `Name`, cabin deck, or family survival effects) are not modeled.
-- **Notebook parity:** `Titanic_Survival_Prediction.ipynb` still references `/content/train.csv` and `pyngrok` for Colab usage; production serving uses `train.py` + `app/main.py`.
-- **No authentication or rate limiting:** Intended as a public demo service.
+- **Small dataset:** Trained and evaluated on only `891` passenger rows (`712` train / `179` test) in `data/titanic.csv`.
+- **Single baseline model:** Uses one `LogisticRegression` pipeline on 7 tabular features (`Pclass`, `Sex`, `Age`, `SibSp`, `Parch`, `Fare`, `Embarked`), without non-linear feature engineering (e.g., title extraction from `Name` or cabin deck) or alternative model families.
+- **No authentication or rate limiting:** Exposes public prediction endpoints without user auth or request throttling; `Titanic_Survival_Prediction.ipynb` also keeps `/content/train.csv` and `pyngrok` Colab cells while production serving uses `train.py` + `app/main.py`.
